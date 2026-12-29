@@ -169,6 +169,11 @@ def render(
                 buf = config.miss_handler(pick.part, pick.duration_ms, target_sr)
         if config.ramp_ms > 0:
             buf = _apply_edge_ramps(buf, target_sr, config.ramp_ms)
+        onset = sum(len(b) for b in buffers)
+        pick.placed_ms = (
+            round(1000 * onset / target_sr),
+            round(1000 * len(buf) / target_sr),
+        )
         buffers.append(buf)
         if gap_samples is not None and i < len(plan.picks) - 1:
             buffers.append(gap_samples)

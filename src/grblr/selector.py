@@ -86,6 +86,8 @@ class Pick:
     rms_db: float | None
     source_id: str | None
     reason: str
+    placed_ms: tuple[int, int] | None = None
+    """(onset, length) in the rendered audio. render() sets it."""
 
 
 @dataclass

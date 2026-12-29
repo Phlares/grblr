@@ -184,6 +184,9 @@ def word_timeline(
 ) -> list[dict]:
     """Per-word [{text, onset_ms, dur_ms}] mirroring renderer buffer assembly.
 
+    A rendered pick reports where it was placed. A pick that was not rendered
+    gets the position that its span and the pads predict.
+
     Emits one karaoke entry per pick and therefore assumes single-word picks
     (depends on the render bias keeping runs/lattice OFF).  A future bias change
     that enables multi-word runs would need this function to split run picks into
@@ -192,7 +195,7 @@ def word_timeline(
     out: list[dict] = []
     cursor = head_silence_ms
     for i, p in enumerate(picks):
-        dur = _pick_dur_ms(p, pad_ms)
+        cursor, dur = p.placed_ms or (cursor, _pick_dur_ms(p, pad_ms))
         out.append({"text": p.part, "onset_ms": cursor, "dur_ms": dur})
         cursor += dur
         if i < len(picks) - 1:
